@@ -1,0 +1,182 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`CategoryChips renders and allows selecting a category 1`] = `
+<RCTScrollView
+  contentContainerStyle={
+    {
+      "gap": 10,
+      "paddingBottom": 8,
+      "paddingHorizontal": 16,
+      "paddingTop": 10,
+    }
+  }
+  horizontal={true}
+  showsHorizontalScrollIndicator={false}
+>
+  <View>
+    <View
+      accessibilityState={
+        {
+          "busy": undefined,
+          "checked": undefined,
+          "disabled": undefined,
+          "expanded": undefined,
+          "selected": undefined,
+        }
+      }
+      accessibilityValue={
+        {
+          "max": undefined,
+          "min": undefined,
+          "now": undefined,
+          "text": undefined,
+        }
+      }
+      accessible={true}
+      collapsable={false}
+      focusable={true}
+      onBlur={[Function]}
+      onClick={[Function]}
+      onFocus={[Function]}
+      onResponderGrant={[Function]}
+      onResponderMove={[Function]}
+      onResponderRelease={[Function]}
+      onResponderTerminate={[Function]}
+      onResponderTerminationRequest={[Function]}
+      onStartShouldSetResponder={[Function]}
+      style={
+        [
+          {
+            "alignItems": "center",
+            "borderRadius": 18,
+            "borderWidth": 1,
+            "height": 34,
+            "justifyContent": "center",
+            "paddingHorizontal": 14,
+          },
+          {
+            "backgroundColor": "#2F6FED",
+            "borderColor": "#2F6FED",
+          },
+          false,
+        ]
+      }
+    >
+      <Text
+        numberOfLines={1}
+        style={
+          [
+            {
+              "color": "#11181C",
+            },
+            {
+              "fontSize": 16,
+              "lineHeight": 24,
+            },
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            [
+              {
+                "fontSize": 13,
+                "fontWeight": "600",
+              },
+              {
+                "color": "#fff",
+              },
+            ],
+          ]
+        }
+      >
+        All
+      </Text>
+    </View>
+    <View
+      accessibilityState={
+        {
+          "busy": undefined,
+          "checked": undefined,
+          "disabled": undefined,
+          "expanded": undefined,
+          "selected": undefined,
+        }
+      }
+      accessibilityValue={
+        {
+          "max": undefined,
+          "min": undefined,
+          "now": undefined,
+          "text": undefined,
+        }
+      }
+      accessible={true}
+      collapsable={false}
+      focusable={true}
+      onBlur={[Function]}
+      onClick={[Function]}
+      onFocus={[Function]}
+      onResponderGrant={[Function]}
+      onResponderMove={[Function]}
+      onResponderRelease={[Function]}
+      onResponderTerminate={[Function]}
+      onResponderTerminationRequest={[Function]}
+      onStartShouldSetResponder={[Function]}
+      style={
+        [
+          {
+            "alignItems": "center",
+            "borderRadius": 18,
+            "borderWidth": 1,
+            "height": 34,
+            "justifyContent": "center",
+            "paddingHorizontal": 14,
+          },
+          {
+            "backgroundColor": "#FFFFFF",
+            "borderColor": "#E7ECF3",
+          },
+          false,
+        ]
+      }
+    >
+      <Text
+        numberOfLines={1}
+        style={
+          [
+            {
+              "color": "#11181C",
+            },
+            {
+              "fontSize": 16,
+              "lineHeight": 24,
+            },
+            undefined,
+            undefined,
+            undefined,
+            undefined,
+            [
+              {
+                "fontSize": 13,
+                "fontWeight": "600",
+              },
+              {
+                "color": "#64748B",
+              },
+            ],
+          ]
+        }
+      >
+        Technology
+      </Text>
+    </View>
+    <View
+      style={
+        {
+          "width": 2,
+        }
+      }
+    />
+  </View>
+</RCTScrollView>
+`;

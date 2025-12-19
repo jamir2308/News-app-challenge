@@ -1,98 +1,214 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import type { NewsCategory } from '@/features/news/domain/news';
+import { CategoryChips } from '@/features/news/presentation/components/category-chips';
+import { NewsCard } from '@/features/news/presentation/components/news-card';
+import { useNewsViewModel } from '@/features/news/presentation/use-news-view-model';
+import { SearchBar } from '@/shared/components/search-bar';
+import { ThemedText } from '@/shared/components/themed-text';
+import { ThemedView } from '@/shared/components/themed-view';
+import { useColorScheme } from '@/shared/hooks/use-color-scheme';
+import { Colors } from '@/shared/theme/theme';
 
-export default function HomeScreen() {
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+
+export default function NewsScreen() {
+  const { t } = useTranslation();
+  const colorScheme = useColorScheme() ?? 'light';
+
+  const {
+    articlesByCategory,
+    selectedCategory,
+    isLoadingNews,
+    isLoadingMoreNews,
+    newsError,
+    favoriteArticleIds,
+    fetchNews,
+    fetchMoreNews,
+    setSelectedCategory,
+    toggleFavorite,
+  } = useNewsViewModel();
+
+  const [query, setQuery] = useState('');
+
+  const categories = useMemo(
+    () =>
+      [
+        { key: 'all' as const, label: t('news.categories.all') },
+        { key: 'technology' as const, label: t('news.categories.technology') },
+        { key: 'business' as const, label: t('news.categories.business') },
+        { key: 'sports' as const, label: t('news.categories.sports') },
+      ] satisfies { key: NewsCategory; label: string }[],
+    [t]
+  );
+
+  useEffect(() => {
+    fetchNews({ category: selectedCategory });
+  }, [fetchNews, selectedCategory]);
+
+  const categoryCache = articlesByCategory[selectedCategory];
+  const articles = useMemo(() => categoryCache?.items ?? [], [categoryCache?.items]);
+
+  const filteredArticles = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return articles;
+    return articles.filter((a) => {
+      return (
+        a.title.toLowerCase().includes(q) ||
+        (a.description ?? '').toLowerCase().includes(q) ||
+        (a.source ?? '').toLowerCase().includes(q) ||
+        (a.categories ?? []).join(' ').toLowerCase().includes(q)
+      );
+    });
+  }, [articles, query]);
+
+  const onRefresh = useCallback(
+    () => fetchNews({ category: selectedCategory, force: true }),
+    [fetchNews, selectedCategory]
+  );
+
+  const onEndReached = useCallback(() => {
+    const q = query.trim();
+    if (q.length > 0) return;
+    if (isLoadingNews || isLoadingMoreNews) return;
+    fetchMoreNews({ category: selectedCategory });
+  }, [fetchMoreNews, isLoadingMoreNews, isLoadingNews, query, selectedCategory]);
+
+  if (isLoadingNews && articles.length === 0) {
+    return (
+      <ThemedView style={styles.center}>
+        <ActivityIndicator />
+        <ThemedText style={styles.centerText}>{t('common.loading')}</ThemedText>
+      </ThemedView>
+    );
+  }
+
+  if (newsError && articles.length === 0) {
+    return (
+      <ThemedView style={styles.center}>
+        <ThemedText type="subtitle">{t('news.title')}</ThemedText>
+        <ThemedText style={styles.centerText}>{newsError}</ThemedText>
+        <Pressable
+          onPress={() => fetchNews({ category: selectedCategory, force: true })}
+          style={styles.retryButton}>
+          <ThemedText type="defaultSemiBold">{t('common.retry')}</ThemedText>
+        </Pressable>
+      </ThemedView>
+    );
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <ThemedView style={styles.container}>
+      <View style={styles.top}>
+        <View style={styles.searchRow}>
+          <SearchBar
+            value={query}
+            onChangeText={setQuery}
+            placeholder={t('news.searchPlaceholder')}
+          />
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
+        <CategoryChips
+          categories={categories}
+          selected={selectedCategory}
+          onSelect={(category) => {
+            setSelectedCategory(category);
+            fetchNews({ category });
+          }}
+        />
+
+        <ThemedText style={[styles.searchHint, { color: Colors[colorScheme].mutedText }]}>
+          {t('news.results', { count: filteredArticles.length })}
         </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      </View>
+
+      <FlatList
+        data={filteredArticles}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={styles.listContent}
+        refreshing={isLoadingNews}
+        onRefresh={onRefresh}
+        onEndReached={onEndReached}
+        onEndReachedThreshold={0.6}
+        renderItem={({ item }) => (
+          <NewsCard
+            article={item}
+            categoryLabel={categories.find((c) => c.key === selectedCategory)?.label}
+            isFavorite={favoriteArticleIds.includes(item.id)}
+            onPress={() =>
+              router.push({
+                pathname: '/news/[id]',
+                params: { id: item.id },
+              })
+            }
+            onToggleFavorite={() => toggleFavorite(item.id)}
+          />
+        )}
+        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ListFooterComponent={() =>
+          isLoadingMoreNews ? (
+            <View style={styles.footer}>
+              <ActivityIndicator />
+            </View>
+          ) : null
+        }
+        ListEmptyComponent={() => (
+          <View style={styles.center}>
+            <ThemedText type="subtitle">{t('news.emptyTitle')}</ThemedText>
+            <ThemedText style={styles.centerText}>{t('news.emptyBody')}</ThemedText>
+          </View>
+        )}
+      />
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  container: {
+    flex: 1,
+  },
+  top: {
+    paddingTop: 8,
+  },
+  searchRow: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+  },
+  searchHint: {
+    paddingHorizontal: 16,
+    paddingBottom: 4,
+    opacity: 0.9,
+  },
+  listContent: {
+    padding: 16,
+    paddingTop: 10,
+  },
+  separator: {
+    height: 12,
+  },
+  footer: {
+    paddingVertical: 16,
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'center',
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+    gap: 12,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  centerText: {
+    opacity: 0.85,
+    textAlign: 'center',
+  },
+  retryButton: {
+    marginTop: 8,
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });

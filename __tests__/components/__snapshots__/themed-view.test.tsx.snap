@@ -1,0 +1,18 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`ThemedView renders children 1`] = `
+<View
+  style={
+    [
+      {
+        "backgroundColor": "#F6F8FC",
+      },
+      undefined,
+    ]
+  }
+>
+  <Text>
+    Hello
+  </Text>
+</View>
+`;

@@ -1,0 +1,93 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SearchBar renders and clears value when clear icon pressed 1`] = `
+<View
+  style={
+    [
+      {
+        "alignItems": "center",
+        "borderRadius": 14,
+        "borderWidth": 1,
+        "flexDirection": "row",
+        "gap": 10,
+        "height": 46,
+        "paddingHorizontal": 14,
+      },
+      {
+        "backgroundColor": "#FFFFFF",
+        "borderColor": "#E7ECF3",
+        "color": "#11181C",
+      },
+    ]
+  }
+>
+  <Ionicons
+    color="#64748B"
+    name="search"
+    size={18}
+  />
+  <TextInput
+    autoCapitalize="none"
+    autoCorrect={false}
+    onChangeText={[MockFunction]}
+    placeholder="Search…"
+    placeholderTextColor="#64748B"
+    style={
+      [
+        {
+          "flex": 1,
+          "fontSize": 15,
+        },
+        {
+          "color": "#11181C",
+        },
+      ]
+    }
+    value="hello"
+  />
+  <View
+    accessibilityState={
+      {
+        "busy": undefined,
+        "checked": undefined,
+        "disabled": undefined,
+        "expanded": undefined,
+        "selected": undefined,
+      }
+    }
+    accessibilityValue={
+      {
+        "max": undefined,
+        "min": undefined,
+        "now": undefined,
+        "text": undefined,
+      }
+    }
+    accessible={true}
+    collapsable={false}
+    focusable={true}
+    hitSlop={10}
+    onBlur={[Function]}
+    onClick={[Function]}
+    onFocus={[Function]}
+    onResponderGrant={[Function]}
+    onResponderMove={[Function]}
+    onResponderRelease={[Function]}
+    onResponderTerminate={[Function]}
+    onResponderTerminationRequest={[Function]}
+    onStartShouldSetResponder={[Function]}
+    style={
+      [
+        false,
+      ]
+    }
+    testID="searchbar-clear"
+  >
+    <Ionicons
+      color="#64748B"
+      name="close-circle"
+      size={18}
+    />
+  </View>
+</View>
+`;
